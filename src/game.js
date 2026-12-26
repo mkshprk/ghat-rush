@@ -53,7 +53,36 @@ for(const side of [-1,1])for(let i=0;i<samples;i+=5){const t=i/samples,p=curve.g
 const treeCount=850, trunkGeo=new THREE.CylinderGeometry(.18,.35,5,7), crownGeo=new THREE.ConeGeometry(3.1,9,8), trunkInstances=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCount), crowns=new THREE.InstancedMesh(crownGeo,mats.leaf,treeCount), dummy=new THREE.Object3D();
 for(let i=0;i<treeCount;i++){const t=Math.random(),p=curve.getPointAt(t),tan=curve.getTangentAt(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize(),s=(Math.random()<.5?-1:1)*rand(15,115),x=p.x+side.x*s,z=p.z+side.z*s,y=-.5+rand(-1,2),scale=rand(.55,1.55);dummy.position.set(x,y+2.5*scale,z);dummy.scale.setScalar(scale);dummy.rotation.y=rand(0,6);dummy.updateMatrix();trunkInstances.setMatrixAt(i,dummy.matrix);dummy.position.y=y+7*scale;dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix)}
 scene.add(trunkInstances,crowns);trunkInstances.castShadow=true;crowns.castShadow=true;
-// waterfall ribbons down cliff faces
+
+// Replace the low-detail fallback canopy with CC0 rainforest meshes when the network asset is available.
+async function addInstancedGlbVegetation(url,count,minDistance,maxDistance,minScale,maxScale){
+  const loader=new GLTFLoader(),gltf=await loader.loadAsync(url),template=gltf.scene;
+  const bounds=new THREE.Box3().setFromObject(template);template.position.y-=bounds.min.y;template.updateMatrixWorld(true);
+  const placements=[];
+  for(let i=0;i<count;i++){
+    const t=Math.random(),p=curve.getPointAt(t),tan=curve.getTangentAt(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+    const sign=Math.random()<.5?-1:1,d=rand(minDistance,maxDistance),x=p.x+side.x*d*sign,z=p.z+side.z*d*sign;
+    const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),rand(0,Math.PI*2)),sc=rand(minScale,maxScale);
+    placements.push({position:new THREE.Vector3(x,terrainHeightAt(x,z),z),quaternion:q,scale:sc});
+  }
+  const parts=[];template.traverse(o=>{if(o.isMesh){parts.push({geometry:o.geometry,material:o.material,matrix:o.matrixWorld.clone()})}});
+  for(const part of parts){
+    const inst=new THREE.InstancedMesh(part.geometry,part.material,count);inst.castShadow=true;inst.receiveShadow=true;inst.frustumCulled=false;
+    placements.forEach((p,i)=>{const scale=new THREE.Vector3(p.scale,p.scale,p.scale),placement=new THREE.Matrix4().compose(p.position,p.quaternion,scale);inst.setMatrixAt(i,placement.multiply(part.matrix))});
+    inst.instanceMatrix.needsUpdate=true;inst.computeBoundingSphere();scene.add(inst);
+  }
+  return true;
+}
+const vegetationLoader=(async()=>{
+  try{
+    await addInstancedGlbVegetation("https://cdn.3dassets.dev/assets/36136/v1/model.glb",118,22,108,.9,1.85);
+    trunkInstances.visible=false;crowns.visible=false;
+    // A lower layer of broad-leaf plants creates scale and depth near the road shoulder.
+    await addInstancedGlbVegetation("https://cdn.3dassets.dev/assets/6826/v1/model.glb",180,11,27,.72,1.35);
+    console.info("GHAT RUSH CC0 rainforest vegetation loaded");
+  }catch(error){console.warn("CC0 rainforest models unavailable; keeping procedural vegetation",error)}
+})();
+\n// waterfall ribbons down cliff faces// waterfall ribbons down cliff faces
 for(let i=0;i<7;i++){const t=(.08+i*.137)%1,p=curve.getPointAt(t),tan=curve.getTangentAt(t),n=new THREE.Vector3(-tan.z,0,tan.x).normalize(),side=i%2?1:-1;const x=p.x+n.x*side*rand(24,36),z=p.z+n.z*side*rand(24,36),h=rand(18,34);const fall=new THREE.Mesh(new THREE.PlaneGeometry(rand(2,4),h),mats.water);fall.position.set(x,h/2-2,z);fall.rotation.y=rand(-.3,.3);scene.add(fall);const pool=new THREE.Mesh(new THREE.CircleGeometry(rand(3,6),20),mats.water);pool.rotation.x=-Math.PI/2;pool.position.set(x,-.55,z+3);scene.add(pool)}
 // mist banks
 const mistMat=new THREE.MeshBasicMaterial({color:0xd8e5dc,transparent:true,opacity:.12,depthWrite:false});
@@ -72,7 +101,36 @@ const wheels=[];for(const x of [-1,1])for(const z of [-1.42,1.42]){const w=new T
 const spoiler=new THREE.Mesh(new THREE.BoxGeometry(1.9,.09,.38),dark);spoiler.position.set(0,1.6,-2);root.add(spoiler);return {root,wheels,paint}}
 const player=buildCar(carSpecs.hatch.color);scene.add(player.root);let selected="hatch",mode="sprint",weather="sunset",running=false,paused=false,carT=.008,lateral=0,speed=0,steer=0,nitro=100,drift=0,driftPoints=0,lapTime=0,bestTime=Infinity,crashUntil=0,shake=0,gear=1;
 const rivals=[];for(let i=0;i<5;i++){const car=buildCar([0xf0bd3c,0x2678d8,0xe9e8dc,0x9c3340,0x26332d][i]);car.root.scale.setScalar(.83);scene.add(car.root);rivals.push({car,t:(.012+i*.012),speed:rand(.00012,.00018),lane:(i%2?1:-1)*rand(2.5,4),phase:rand(0,6)})}
-const keys=new Set();let audio=null,osc=null,gain=null;
+
+const vehicleModelUrls={
+  hatch:"https://cdn.3dassets.dev/assets/32494/v1/model.glb",
+  rally:"https://cdn.3dassets.dev/assets/32514/v1/model.glb",
+  muscle:"https://cdn.3dassets.dev/assets/32515/v1/model.glb",
+  super:"https://cdn.3dassets.dev/assets/32495/v1/model.glb"
+};
+const vehicleLoader=new GLTFLoader(),vehicleCache=new Map();
+async function loadVehicleModel(id){
+  if(!vehicleCache.has(id))vehicleCache.set(id,vehicleLoader.loadAsync(vehicleModelUrls[id]));
+  return vehicleCache.get(id);
+}
+async function applyVehicleAsset(car,id){
+  const token=(car.assetToken||0)+1;car.assetToken=token;
+  try{
+    const gltf=await loadVehicleModel(id);if(car.assetToken!==token)return;
+    const model=gltf.scene.clone(true);model.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3());
+    model.position.x-=center.x;model.position.z-=center.z;model.position.y-=box.min.y;model.updateMatrixWorld(true);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m){m.envMapIntensity=1.25;m.needsUpdate=true}})}});
+    car.root.clear();car.root.add(model);car.wheels=[];
+    car.animationMixer=new THREE.AnimationMixer(model);
+    const wheelClip=(gltf.animations||[]).find(c=>/wheel.roll/i.test(c.name));
+    if(wheelClip){car.wheelAction=car.animationMixer.clipAction(wheelClip);car.wheelAction.play();car.wheelAction.setEffectiveTimeScale(.01)}
+    const steerClip=(gltf.animations||[]).find(c=>/steer/i.test(c.name));
+    if(steerClip){car.steerAction=car.animationMixer.clipAction(steerClip);car.steerAction.play();car.steerAction.setEffectiveWeight(0)}
+    console.info("Loaded CC0 vehicle:",id);
+  }catch(error){console.warn("External CC0 vehicle unavailable; using built-in fallback:",id,error)}
+}
+\napplyVehicleAsset(player,"hatch");\nconst rivalModels=["rally","muscle","super","hatch","rally"];rivals.forEach((r,i)=>applyVehicleAsset(r.car,rivalModels[i]));\nconst keys=new Set();let audio=null,osc=null,gain=null;
 function engineSound(){if(audio)return;try{audio=new (window.AudioContext||window.webkitAudioContext)();osc=audio.createOscillator();gain=audio.createGain();osc.type="sawtooth";osc.frequency.value=65;gain.gain.value=.018;osc.connect(gain).connect(audio.destination);osc.start()}catch{}}
 function setWeather(w){weather=w;document.querySelectorAll(".weather").forEach(b=>b.classList.toggle("active",b.dataset.weather===w));$("#weather-label").textContent={sunset:"GOLDEN HOUR",monsoon:"MONSOON MIST",morning:"CLEAR MORNING"}[w];if(w==="sunset"){scene.background.set("#a5ada2");scene.fog.color.set("#a7b2a1");scene.fog.density=.009;sun.color.set("#ffd0a0");sun.intensity=3.5;renderer.toneMappingExposure=1.12;mats.road.roughness=.8}else if(w==="monsoon"){scene.background.set("#52696a");scene.fog.color.set("#7c918e");scene.fog.density=.018;sun.color.set("#c1d8e5");sun.intensity=1.3;renderer.toneMappingExposure=.88;mats.road.roughness=.23}else{scene.background.set("#9bc1d0");scene.fog.color.set("#bad0ca");scene.fog.density=.006;sun.color.set("#fff0d0");sun.intensity=3.1;renderer.toneMappingExposure=1.1;mats.road.roughness=.7}}
 function updateCarSelection(id){selected=id;const s=carSpecs[id];$("#spec-speed").innerHTML=s.speed+' <i>KM/H</i>';$("#spec-accel").innerHTML=s.accel+' <i>SEC</i>';$("#spec-handle").innerHTML=s.handling+' <i>/100</i>';document.querySelectorAll(".car-choice").forEach(b=>b.classList.toggle("selected",b.dataset.car===id));player.root.traverse(o=>{if(o.isMesh&&o.material?.color&&o.material===player.paint)o.material.color.setHex(s.color)});player.paint.color.setHex(s.color)}
