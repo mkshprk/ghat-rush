@@ -3,14 +3,15 @@
 A free, browser-native 3D mountain racing game set on a fictional Western Ghats ghat road in India.
 
 ## Play
-When GitHub Pages is enabled for this repository, the game is published at:
 https://mkshprk.github.io/ghat-rush/
 
-## Technology
-- Three.js (MIT) from jsDelivr CDN
-- WebGL 2 rendering with ACES tone mapping, physically based materials, soft shadows and bloom
-- Procedural road, terrain, forest, weather, particles, HUD, AI racers and audio
-- Public-domain / CC0 vehicle models where available
+## Visual and rendering stack
+- Three.js v0.170.0 (MIT), loaded from jsDelivr.
+- WebGL with ACES filmic tone mapping, physically based materials, soft shadows, screen-space ambient occlusion, bloom and atmospheric sky.
+- CC0 PBR asphalt and leafy-ground textures from Poly Haven.
+- CC0 rainforest HDRI for image-based reflections.
+- Four detailed CC0 GLB cars with animated wheel/steering clips, plus instanced rainforest vegetation.
+- Sculpted valley terrain, waterfall meshes, roadside barriers, weather, rain particles and chase camera.
 
 ## Controls
 - W / Up: accelerate
@@ -23,15 +24,12 @@ https://mkshprk.github.io/ghat-rush/
 - Esc: pause
 
 ## Free deployment
-The GitHub Actions workflow in .github/workflows/pages.yml deploys the site to GitHub Pages on every push to main. In the repository settings, choose **Pages → Build and deployment → Source: GitHub Actions** once if GitHub asks for the Pages source to be enabled.
+The GitHub Actions workflow in .github/workflows/pages.yml deploys the site to GitHub Pages on every push to main. The repository must use Settings → Pages → Build and deployment → Source: GitHub Actions.
 
-No paid services, runtime servers, accounts, or game downloads are required. Players only need a modern browser and internet access for the Three.js CDN and the externally hosted CC0 vehicle models.
+No paid services, runtime servers, accounts or game downloads are required. Players need a modern browser and an internet connection because Three.js, CC0 models, PBR maps and the HDRI load from their respective CDNs.
 
 ## Asset licensing
-The Spectral GT RS asset is CC0 1.0 and is used as the default high-detail vehicle:
-https://github.com/JaronKBragg7337/spectral-gt-rs
-
-Additional optional CC0 model URLs are declared in src/game.js and may be used as alternate vehicle bodies. Asset links and license notes are documented in ASSET-CREDITS.md.
+All external vehicle, vegetation and Poly Haven assets are CC0 1.0. Full source links are in ASSET-CREDITS.md. Three.js is MIT; fonts are served by Google Fonts under their respective open licences.
 
 ## Performance
-The scene uses instanced foliage and repeated roadside props, a fixed render pixel-ratio cap, shadow-map tuning, and a single main render loop. For best results use a desktop browser with a discrete GPU.
+The road and terrain are single meshes, foliage uses instancing, repeated details share geometry/materials, and the renderer caps pixel ratio and shadow-map size. A desktop browser with a dedicated GPU is recommended. First load downloads several external assets, so the initial scene can take longer on a slow connection.
