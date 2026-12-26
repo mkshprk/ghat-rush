@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07120f"><meta name="description" content="GHAT RUSH — a free 3D mountain racing experience through India's Western Ghats.">
+<title>GHAT RUSH — Western Ghats Racing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+<canvas id="game"></canvas>
+<div class="vignette"></div>
+<header class="topbar"><a class="brand" href="#"><span class="brand-icon">G</span><span>GHAT <b>RUSH</b></span></a><div class="top-meta"><span class="live-dot"></span> WESTERN GHATS / INDIA <span class="divider">|</span> <span id="weather-label">GOLDEN HOUR</span></div><button id="sound-btn" class="icon-btn" aria-label="Toggle sound">♫</button></header>
+<section id="garage" class="screen active">
+<div class="hero-copy"><div class="eyebrow"><span>01</span> THE GHAT RUN / INDIA</div><h1>OWN<br>THE <i>GHATS.</i></h1><p class="intro">One road. A thousand ways down.<br>Take on the mountain pass.</p><div class="weather-pills"><button class="weather active" data-weather="sunset">SUNSET</button><button class="weather" data-weather="monsoon">MONSOON</button><button class="weather" data-weather="morning">MORNING</button></div></div>
+<div class="garage-panel"><div class="section-kicker">SELECT YOUR MACHINE <span>04 VEHICLES</span></div><div id="car-list" class="car-list">
+<button class="car-choice selected" data-car="hatch"><span class="car-no">01</span><span><b>AGILE GT</b><small>HOT HATCH / FWD</small></span><em>HANDLING  <strong>★★★★★</strong></em></button>
+<button class="car-choice" data-car="rally"><span class="car-no">02</span><span><b>MONSOON RS</b><small>RALLY SEDAN / AWD</small></span><em>GRIP  <strong>★★★★★</strong></em></button>
+<button class="car-choice" data-car="muscle"><span class="car-no">03</span><span><b>THUNDER V8</b><small>SPORT COUPE / RWD</small></span><em>SPEED  <strong>★★★★★</strong></em></button>
+<button class="car-choice" data-car="super" ><span class="car-no">04</span><span><b>APEX TURBO</b><small>HYPERCAR / AWD</small></span><em>POWER  <strong>★★★★★</strong></em></button>
+</div><div class="specs"><div><small>TOP SPEED</small><b id="spec-speed">220 <i>KM/H</i></b></div><div><small>0–100 KM/H</small><b id="spec-accel">4.8 <i>SEC</i></b></div><div><small>HANDLING</small><b id="spec-handle">92 <i>/100</i></b></div></div>
+<div class="mode-row"><button id="mode-sprint" class="mode active">GHAT SPRINT <small>VS 5 RIVALS</small></button><button id="mode-time" class="mode">TIME TRIAL <small>BEAT THE CLOCK</small></button></div>
+<button id="start" class="start-btn">START YOUR RUN <span>↗</span></button><p class="micro">NO DOWNLOAD · FREE TO PLAY · BEST ON DESKTOP</p></div>
+<div class="hero-bottom"><span>WESTERN GHATS / 11°N 76°E</span><span>BUILT FOR THE DESCENT <b>↘</b></span></div>
+</section>
+<section id="race" class="screen">
+<div class="race-top"><div class="race-brand">GHAT <b>RUSH</b><small>GHAT SPRINT</small></div><div class="race-stats"><div><small>POSITION</small><b id="position">1<span>/6</span></b></div><div><small>TIME</small><b id="timer">00:00.00</b></div><div><small>BEST</small><b id="best">--:--.--</b></div></div><button id="pause" class="pause-btn">Ⅱ</button></div>
+<div class="corner-callout" id="corner"><span>UPCOMING</span><b>HAIRPIN LEFT</b><i>100 M</i></div>
+<div class="speed-panel"><div class="speed-main"><b id="speed">000</b><span>KM/H</span></div><div class="speed-meta"><span>GEAR <b id="gear">1</b></span><span>RPM <b id="rpm">1200</b></span></div><div class="rpm-track"><i id="rpm-bar"></i></div><div class="nitro"><span>NITRO</span><div><i id="nitro-bar"></i></div><b id="nitro-label">100%</b></div></div>
+<div class="drift-score" id="drift-score">DRIFT <b>×1.0</b><strong>0</strong></div>
+<div class="radar"><canvas id="radar" width="180" height="180"></canvas><span>TRACK RADAR</span></div>
+<div class="race-bottom"><div class="race-tip">WASD / ARROWS DRIVE <span>SPACE HANDBRAKE</span> <span>SHIFT NITRO</span></div><button id="exit-race">EXIT RUN ↗</button></div>
+<div id="pause-overlay" class="pause-overlay"><div><small>RACE PAUSED</small><h2>TAKE A BREATH.</h2><button id="resume">RESUME RACE ↗</button></div></div>
+<div id="crash-overlay" class="crash-overlay"><b>IMPACT</b><span>RECOVERING...</span></div>
+</section>
+<div id="mobile-controls" class="mobile-controls"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="Space">DRIFT</button><button data-key="ArrowUp">▲</button></div>
+<div id="loading" class="loading"><span class="loader"></span><b>CARVING THE MOUNTAIN ROAD</b><small>BUILDING THE GHATS</small></div>
+</div>
+<script type="module" src="./src/game.js"></script>
+</body></html>
