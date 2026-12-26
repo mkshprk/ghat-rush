@@ -8,10 +8,10 @@ https://mkshprk.github.io/ghat-rush/
 ## Visual and rendering stack
 - Three.js v0.170.0 (MIT), loaded from jsDelivr.
 - WebGL with ACES filmic tone mapping, physically based materials, soft shadows, screen-space ambient occlusion, bloom and atmospheric sky.
-- CC0 PBR asphalt and leafy-ground textures from Poly Haven.
+- CC0 PBR asphalt, leafy-ground and weathered-rock textures from Poly Haven.
 - CC0 rainforest HDRI for image-based reflections.
-- Four detailed CC0 GLB cars with animated wheel/steering clips, plus instanced rainforest vegetation.
-- Sculpted valley terrain, waterfall meshes, roadside barriers, weather, rain particles and chase camera.
+- Four real-scale CC0 GLB car models with animated wheel/steering clips, instanced rainforest canopy trees and broad-leaf understory.
+- Sculpted mountain-valley terrain with separate grass/rock slope materials, waterfall meshes, roadside barriers, weather, rain particles and chase camera.
 
 ## Controls
 - W / Up: accelerate
