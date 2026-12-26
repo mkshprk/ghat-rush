@@ -50,8 +50,54 @@ const curve=new THREE.CatmullRomCurve3(trackPoints,true,"catmullrom",.22), sampl
 // Sculpt a broad, asymmetric ghat valley around the road instead of using a flat ground plane and repeated cone mountains.
 const routeSamples=Array.from({length:240},(_,i)=>({p:curve.getPointAt(i/240),t:curve.getTangentAt(i/240)}));
 function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q)}
-function terrainHeightAt(x,z){let best=1e9,near=null;for(const s of routeSamples){const dx=x-s.p.x,dz=z-s.p.z,d=dx*dx+dz*dz;if(d<best){best=d;near=s}}const dist=Math.sqrt(best),sideX=-near.t.z,sideZ=near.t.x,signed=(x-near.p.x)*sideX+(z-near.p.z)*sideZ,blend=smooth(8,82,dist),noise=Math.sin(x*.021+Math.cos(z*.016)*1.8)*5.5+Math.cos(z*.027-x*.011)*4.2+Math.sin((x+z)*.047)*2.1;let h=-.72+(signed>=0?1:-1)*blend*(17+noise);h+=Math.max(0,dist-120)*.035*Math.sin(x*.018+z*.013);return THREE.MathUtils.clamp(h,-48,54)}
-function buildGhatTerrain(){const n=190,size=680,half=size/2,positions=[],colors=[],uvs=[],indices=[],color=new THREE.Color();for(let iz=0;iz<=n;iz++){const z=-half+size*iz/n;for(let ix=0;ix<=n;ix++){const x=-half+size*ix/n,y=terrainHeightAt(x,z);positions.push(x,y,z);uvs.push(ix/n*340,iz/n*340);const detail=(Math.sin(x*.13+z*.09)+Math.cos(z*.16-x*.07))*.055;let r,g,b;if(y>15){r=.70+detail;g=.68+detail;b=.56+detail}else if(y<-12){r=.48+detail;g=.68+detail;b=.48+detail}else{r=.74+detail;g=.88+detail;b=.66+detail}color.setRGB(THREE.MathUtils.clamp(r,.4,1),THREE.MathUtils.clamp(g,.45,1),THREE.MathUtils.clamp(b,.35,1));colors.push(color.r,color.g,color.b);if(ix<n&&iz<n){const a=iz*(n+1)+ix;indices.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}}}const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,mats.grass);mesh.receiveShadow=true;mesh.frustumCulled=false;scene.add(mesh);return mesh}
+function terrainHeightAt(x,z){
+  let best=1e9,near=null;
+  for(const sample of routeSamples){const dx=x-sample.p.x,dz=z-sample.p.z,d=dx*dx+dz*dz;if(d<best){best=d;near=sample}}
+  const dist=Math.sqrt(best),sideX=-near.t.z,sideZ=near.t.x;
+  const signed=(x-near.p.x)*sideX+(z-near.p.z)*sideZ;
+  const blend=smooth(5,76,dist);
+  const broadNoise=Math.sin(x*.021+Math.cos(z*.016)*1.8)*5.5+Math.cos(z*.027-x*.011)*4.2+Math.sin((x+z)*.047)*2.1;
+  const foldedRidge=Math.sin(x*.045+z*.032)*4.5+Math.cos(z*.061-x*.024)*2.7;
+  const cliffBand=Math.exp(-Math.pow((dist-34)/15,2));
+  const sideRise=signed>=0?25:-36;
+  let h=-.72+blend*(sideRise+broadNoise+foldedRidge);
+  h+=(signed>=0?8:-11)*cliffBand;
+  h+=blend*Math.max(0,dist-110)*.035*Math.sin(x*.018+z*.013);
+  return THREE.MathUtils.clamp(h,-54,58);
+}
+function buildGhatTerrain(){
+  const n=190,size=680,half=size/2,positions=[],colors=[],uvs=[],grassIndices=[],rockIndices=[],heights=[],color=new THREE.Color(),step=size/n;
+  for(let iz=0;iz<=n;iz++){
+    const z=-half+step*iz;
+    for(let ix=0;ix<=n;ix++){
+      const x=-half+step*ix,y=terrainHeightAt(x,z);heights.push(y);positions.push(x,y,z);uvs.push(ix/n*340,iz/n*340);
+      const detail=(Math.sin(x*.13+z*.09)+Math.cos(z*.16-x*.07))*.055;
+      let r,g,b;
+      if(y>15){r=.70+detail;g=.68+detail;b=.56+detail}
+      else if(y<-12){r=.48+detail;g=.68+detail;b=.48+detail}
+      else{r=.74+detail;g=.88+detail;b=.66+detail}
+      color.setRGB(THREE.MathUtils.clamp(r,.4,1),THREE.MathUtils.clamp(g,.45,1),THREE.MathUtils.clamp(b,.35,1));
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  for(let iz=0;iz<n;iz++)for(let ix=0;ix<n;ix++){
+    const a=iz*(n+1)+ix,b=a+1,c=a+n+1,d=c+1;
+    const h00=heights[a],h10=heights[b],h01=heights[c],h11=heights[d];
+    const dx=((h10+h11)-(h00+h01))/(2*step),dz=((h01+h11)-(h00+h10))/(2*step);
+    const target=Math.hypot(dx,dz)>.52?rockIndices:grassIndices;
+    // Upward-facing winding. Use two material groups only, so the whole terrain stays inexpensive to draw.
+    target.push(a,c,b,b,c,d);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+  geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
+  geo.setIndex([...grassIndices,...rockIndices]);
+  geo.addGroup(0,grassIndices.length,0);
+  geo.addGroup(grassIndices.length,rockIndices.length,1);
+  geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,[mats.grass,mats.rock]);mesh.receiveShadow=true;mesh.frustumCulled=false;scene.add(mesh);return mesh;
+}
 const ghatTerrain=buildGhatTerrain();
 // Irregular boulders and exposed rock shelves break up the green slopes.
 const rockGeo=new THREE.IcosahedronGeometry(1,2);for(let i=0;i<170;i++){const t=Math.random(),p=curve.getPointAt(t),tan=curve.getTangentAt(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize(),sgn=Math.random()<.5?1:-1,dist=rand(10,42),x=p.x+side.x*dist*sgn,z=p.z+side.z*dist*sgn,rock=new THREE.Mesh(rockGeo,mats.rock);rock.position.set(x,terrainHeightAt(x,z)+rand(.2,2),z);rock.scale.set(rand(2,7),rand(1.2,4.5),rand(2,6));rock.rotation.set(rand(-.2,.2),rand(0,6),rand(-.2,.2));rock.castShadow=true;rock.receiveShadow=true;scene.add(rock)}
