@@ -16,6 +16,7 @@ All models and textures below are dedicated under CC0 1.0 Universal by their pub
 
 ## PBR materials and lighting
 
+- [Poly Haven — Rock 01](https://polyhaven.com/a/rock_01), CC0. Used on exposed rock meshes and steep terrain faces.
 - [Poly Haven — Asphalt 01](https://polyhaven.com/a/asphalt_01), CC0. Used for road diffuse, normal and roughness maps.
 - [Poly Haven — Leafy Grass](https://polyhaven.com/a/leafy_grass), CC0. Used for terrain diffuse, normal and roughness maps.
 - [Poly Haven — Rainforest Trail HDRI](https://polyhaven.com/a/rainforest_trail), CC0. Used for image-based reflections.
