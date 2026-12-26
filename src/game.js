@@ -82,7 +82,8 @@ const vegetationLoader=(async()=>{
     console.info("GHAT RUSH CC0 rainforest vegetation loaded");
   }catch(error){console.warn("CC0 rainforest models unavailable; keeping procedural vegetation",error)}
 })();
-\n// waterfall ribbons down cliff faces// waterfall ribbons down cliff faces
+
+// waterfall ribbons down cliff faces
 for(let i=0;i<7;i++){const t=(.08+i*.137)%1,p=curve.getPointAt(t),tan=curve.getTangentAt(t),n=new THREE.Vector3(-tan.z,0,tan.x).normalize(),side=i%2?1:-1;const x=p.x+n.x*side*rand(24,36),z=p.z+n.z*side*rand(24,36),h=rand(18,34);const fall=new THREE.Mesh(new THREE.PlaneGeometry(rand(2,4),h),mats.water);fall.position.set(x,h/2-2,z);fall.rotation.y=rand(-.3,.3);scene.add(fall);const pool=new THREE.Mesh(new THREE.CircleGeometry(rand(3,6),20),mats.water);pool.rotation.x=-Math.PI/2;pool.position.set(x,-.55,z+3);scene.add(pool)}
 // mist banks
 const mistMat=new THREE.MeshBasicMaterial({color:0xd8e5dc,transparent:true,opacity:.12,depthWrite:false});
@@ -94,7 +95,7 @@ const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute("positio
 const rainMaterial=new THREE.PointsMaterial({color:0xc9e4e8,size:.11,transparent:true,opacity:.42,depthWrite:false,sizeAttenuation:true});
 const rainPoints=new THREE.Points(rainGeometry,rainMaterial);rainPoints.visible=false;scene.add(rainPoints);
 
-// car models with detailed body// car models with detailed body, glass, wheel assemblies
+// car models with detailed body, glass, wheel assemblies
 const carSpecs={hatch:{name:"AGILE GT",color:0xe6e8e2,speed:220,accel:4.8,handling:92,grip:1.1},rally:{name:"MONSOON RS",color:0x2c77d2,speed:245,accel:4.2,handling:87,grip:1.3},muscle:{name:"THUNDER V8",color:0xb52d25,speed:285,accel:4.1,handling:75,grip:.92},super:{name:"APEX TURBO",color:0xd8d9d2,speed:340,accel:2.7,handling:80,grip:1.0}};
 const wheelGeo=new THREE.CylinderGeometry(.48,.48,.34,24),rubber=new THREE.MeshStandardMaterial({color:0x111313,roughness:.95}),rim=new THREE.MeshStandardMaterial({color:0xaeb8b6,metalness:.9,roughness:.22}),glass=new THREE.MeshPhysicalMaterial({color:0x172a30,metalness:.3,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
 function buildCar(color){const root=new THREE.Group(),paint=new THREE.MeshPhysicalMaterial({color,metalness:.72,roughness:.24,clearcoat:1,clearcoatRoughness:.12}),dark=new THREE.MeshStandardMaterial({color:0x090e0f,metalness:.6,roughness:.35}),head=new THREE.MeshStandardMaterial({color:0xe7f3ff,emissive:0xc5e8ff,emissiveIntensity:2.5}),tail=new THREE.MeshStandardMaterial({color:0xff1d12,emissive:0xff1309,emissiveIntensity:2});
@@ -137,7 +138,10 @@ async function applyVehicleAsset(car,id){
     console.info("Loaded CC0 vehicle:",id);
   }catch(error){console.warn("External CC0 vehicle unavailable; using built-in fallback:",id,error)}
 }
-\napplyVehicleAsset(player,"hatch");\nconst rivalModels=["rally","muscle","super","hatch","rally"];rivals.forEach((r,i)=>applyVehicleAsset(r.car,rivalModels[i]));\nconst keys=new Set();let audio=null,osc=null,gain=null;
+
+applyVehicleAsset(player,"hatch");
+const rivalModels=["rally","muscle","super","hatch","rally"];rivals.forEach((r,i)=>applyVehicleAsset(r.car,rivalModels[i]));
+const keys=new Set();let audio=null,osc=null,gain=null;
 function engineSound(){if(audio)return;try{audio=new (window.AudioContext||window.webkitAudioContext)();osc=audio.createOscillator();gain=audio.createGain();osc.type="sawtooth";osc.frequency.value=65;gain.gain.value=.018;osc.connect(gain).connect(audio.destination);osc.start()}catch{}}
 function setWeather(w){weather=w;rainPoints.visible=w==='monsoon';document.querySelectorAll(".weather").forEach(b=>b.classList.toggle("active",b.dataset.weather===w));$("#weather-label").textContent={sunset:"GOLDEN HOUR",monsoon:"MONSOON MIST",morning:"CLEAR MORNING"}[w];if(w==="sunset"){scene.background.set("#a5ada2");scene.fog.color.set("#a7b2a1");scene.fog.density=.009;sun.color.set("#ffd0a0");sun.intensity=3.5;renderer.toneMappingExposure=1.12;mats.road.roughness=.84;mats.road.clearcoat=.16;mats.road.clearcoatRoughness=.42}else if(w==="monsoon"){scene.background.set("#52696a");scene.fog.color.set("#7c918e");scene.fog.density=.018;sun.color.set("#c1d8e5");sun.intensity=1.3;renderer.toneMappingExposure=.88;mats.road.roughness=.18;mats.road.clearcoat=.92;mats.road.clearcoatRoughness=.06}else{scene.background.set("#9bc1d0");scene.fog.color.set("#bad0ca");scene.fog.density=.006;sun.color.set("#fff0d0");sun.intensity=3.1;renderer.toneMappingExposure=1.1;mats.road.roughness=.72;mats.road.clearcoat=.22;mats.road.clearcoatRoughness=.32}}
 function updateCarSelection(id){selected=id;const s=carSpecs[id];$("#spec-speed").innerHTML=s.speed+' <i>KM/H</i>';$("#spec-accel").innerHTML=s.accel+' <i>SEC</i>';$("#spec-handle").innerHTML=s.handling+' <i>/100</i>';document.querySelectorAll(".car-choice").forEach(b=>b.classList.toggle("selected",b.dataset.car===id));applyVehicleAsset(player,id)}
